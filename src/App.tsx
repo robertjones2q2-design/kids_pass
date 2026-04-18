@@ -3,10 +3,37 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import './App.css'
+type Category = "Sports" | "Arts" | "Music" | "Dance" | "Coding" | "Language";
+
+type Class = {
+  id: number;
+  name: string;
+  provider: string;
+  category: Category;
+  age: string;
+  price: number;
+  rating: number;
+  reviews: number;
+  location: string;
+  schedule: string[];
+  description: string;
+  instructor: string;
+  spots: number;
+};
+
+type Booking = {
+  cls: Class;
+  slot: string;
+  childName: string;
+  childAge?: string;
+  parentName?: string;
+  email: string;
+};
+
 
 const CATEGORIES = ["All", "Sports", "Arts", "Music", "Dance", "Coding", "Language"];
 
-const CLASSES = [
+const CLASSES: Class[] = [
   { id: 1, name: "Soccer Tots", provider: "Goal Stars FC", category: "Sports", age: "4–7", price: 18, rating: 4.8, reviews: 124, location: "Cedar Park, TX", schedule: ["Mon 10am", "Wed 4pm", "Sat 9am"], description: "High-energy soccer fundamentals for little ones. Kids learn dribbling, passing, and teamwork in a fun, supportive environment.", instructor: "Coach Maria S.", spots: 4 },
   { id: 2, name: "Junior Painting", provider: "Little Picasso Studio", category: "Arts", age: "5–10", price: 22, rating: 4.9, reviews: 87, location: "Georgetown, TX", schedule: ["Tue 3pm", "Thu 3pm", "Sat 11am"], description: "Explore colors, textures, and creativity through painting, collage, and mixed media. All supplies included.", instructor: "Ms. Tara B.", spots: 8 },
   { id: 3, name: "Piano Beginners", provider: "Harmony Music School", category: "Music", age: "6–12", price: 35, rating: 4.7, reviews: 56, location: "Round Rock, TX", schedule: ["Mon 4pm", "Wed 5pm", "Fri 4pm"], description: "Learn piano fundamentals including notes, rhythm, and basic songs. Perfect for first-time players.", instructor: "Mr. James K.", spots: 2 },
@@ -36,7 +63,7 @@ const TEXT_COLORS = {
   Language: "#9a3412",
 };
 
-function Badge({ category }) {
+function Badge({ category }: { category: Category }) {
   return (
     <span style={{
       background: COLORS[category] || "#f1f5f9",
@@ -47,7 +74,7 @@ function Badge({ category }) {
   );
 }
 
-function StarRating({ rating }) {
+function StarRating({ rating }: { rating: number }) {
   return (
     <span style={{ color: "#f59e0b", fontSize: 13 }}>
       {"★".repeat(Math.floor(rating))}{"☆".repeat(5 - Math.floor(rating))}
@@ -56,7 +83,7 @@ function StarRating({ rating }) {
   );
 }
 
-function ClassCard({ cls, onClick }) {
+function ClassCard({ cls, onClick }: { cls: Class; onClick: (cls: Class) => void }) {
   return (
     <div onClick={() => onClick(cls)} style={{
       border: "1px solid #e5e7eb", borderRadius: 16, overflow: "hidden",
@@ -91,7 +118,11 @@ function ClassCard({ cls, onClick }) {
   );
 }
 
-function ClassDetail({ cls, onBack, onBook }) {
+function ClassDetail({cls, onBack, onBook,}: {
+  cls: Class;
+  onBack: () => void;
+  onBook: (cls: Class) => void;
+}) {
   return (
     <div style={{ padding: "0 0 2rem" }}>
       <button onClick={onBack} style={{
@@ -145,11 +176,11 @@ function ClassDetail({ cls, onBack, onBook }) {
   );
 }
 
-function BookingFlow({ cls, onBack, onConfirm }) {
+function BookingFlow({ cls,  onBack,  onConfirm,}: {  cls: Class;  onBack: () => void;  onConfirm: (booking: Booking) => void;}) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({ childName: "", childAge: "", slot: cls.schedule[0], parentName: "", email: "" });
 
-  const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const update = (k: keyof typeof form, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   if (step === 2) {
     return (
@@ -169,7 +200,29 @@ function BookingFlow({ cls, onBack, onConfirm }) {
             <span style={{ fontWeight: 700, color: "#2563eb" }}>${cls.price}.00</span>
           </div>
         </div>
-        <button onClick={onConfirm} style={{ width: "100%", padding: 14, background: "#16a34a", color: "#fff", border: "none", borderRadius: 12, fontSize: 16, fontWeight: 600, cursor: "pointer" }}>
+        <button
+          onClick={() =>
+            onConfirm({
+              cls,
+              slot: form.slot,
+              childName: form.childName,
+              childAge: form.childAge,
+              parentName: form.parentName,
+              email: form.email,
+            })
+          }
+          style={{
+            width: "100%",
+            padding: 14,
+            background: "#16a34a",
+            color: "#fff",
+            border: "none",
+            borderRadius: 12,
+            fontSize: 16,
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
           Confirm & Pay ${cls.price}
         </button>
       </div>
@@ -215,7 +268,7 @@ function BookingFlow({ cls, onBack, onConfirm }) {
   );
 }
 
-function Schedule({ bookings }) {
+function Schedule({ bookings }: { bookings: Booking[] }) {
   if (bookings.length === 0) return (
     <div style={{ textAlign: "center", padding: "3rem 1rem", color: "#9ca3af" }}>
       <div style={{ fontSize: 48, marginBottom: 12 }}>📅</div>
@@ -226,7 +279,7 @@ function Schedule({ bookings }) {
   return (
     <div>
       <h3 style={{ fontSize: 18, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>Upcoming classes</h3>
-      {bookings.map((b, i) => (
+      {bookings.map((b: Booking, i: number) => (
         <div key={i} style={{ border: "1px solid #e5e7eb", borderRadius: 12, padding: "14px 16px", marginBottom: 12, display: "flex", gap: 14, alignItems: "center" }}>
           <div style={{ background: COLORS[b.cls.category], borderRadius: 10, width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>
             {b.cls.category === "Sports" ? "⚽" : b.cls.category === "Arts" ? "🎨" : b.cls.category === "Music" ? "🎹" : b.cls.category === "Dance" ? "💃" : b.cls.category === "Coding" ? "💻" : "🌍"}
@@ -250,11 +303,11 @@ export default function App() {
   const [tab, setTab] = useState("browse");
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(null);
-  const [booking, setBooking] = useState(null);
-  const [bookings, setBookings] = useState([]);
+  const [selected, setSelected] = useState<Class | null>(null);
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [pendingBooking, setPendingBooking] = useState<Booking | null>(null);
+  const [bookings, setBookings] = useState<Booking[]>([]);;
   const [confirmed, setConfirmed] = useState(false);
-  const [pendingBooking, setPendingBooking] = useState(null);
 
   const filtered = CLASSES.filter(c =>
     (category === "All" || c.category === category) &&
@@ -263,7 +316,7 @@ export default function App() {
       c.category.toLowerCase().includes(search.toLowerCase()))
   );
 
-  const handleConfirm = (bookingData) => {
+  const handleConfirm = (bookingData: Booking) => {
     setBookings(prev => [...prev, bookingData]);
     setConfirmed(true);
     setPendingBooking(bookingData);
