@@ -1,7 +1,4 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
 type Category = "Sports" | "Arts" | "Music" | "Dance" | "Coding" | "Language";
 
@@ -43,8 +40,6 @@ const CLASSES: Class[] = [
   { id: 7, name: "Gymnastics Intro", provider: "FlipKids Gym", category: "Sports", age: "4–8", price: 24, rating: 4.8, reviews: 95, location: "Round Rock, TX", schedule: ["Tue 10am", "Thu 10am", "Sat 9am"], description: "Cartwheels, balance beams, and tumbling in a fully padded, safe gym. Builds coordination and confidence.", instructor: "Coach Dana L.", spots: 3 },
   { id: 8, name: "Clay & Sculpting", provider: "Little Picasso Studio", category: "Arts", age: "6–12", price: 25, rating: 4.7, reviews: 61, location: "Georgetown, TX", schedule: ["Mon 4pm", "Sat 2pm"], description: "Get hands-on with clay! Kids create 3D sculptures, pots, and characters. All clay and tools provided.", instructor: "Ms. Tara B.", spots: 7 },
 ];
-
-const AGE_GROUPS = ["All ages", "3–5", "6–8", "9–12"];
 
 const COLORS = {
   Sports: "#e0f2fe",
